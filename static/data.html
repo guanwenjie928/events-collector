@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大事记数据总表</title>
+<style>
+/* ====== 基础变量与重置 ====== */
+:root {
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --red: #dc2626;
+  --green: #16a34a;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ====== 容器 ====== */
+.app-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* ====== 头部 ====== */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.app-header h1 {
+  font-size: 1.4rem;
+  color: var(--gray-900);
+  letter-spacing: .02em;
+}
+.nav-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: .85rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all .15s;
+  font-family: inherit;
+  border: 1px solid var(--gray-300);
+  background: #fff;
+  color: var(--gray-700);
+}
+.nav-link:hover { background: var(--gray-100); border-color: var(--gray-400); }
+.nav-link.primary {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.nav-link.primary:hover { background: #15803d; }
+
+/* ====== 卡片 ====== */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  overflow-x: auto;
+}
+
+/* ====== 工具栏 ====== */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gray-200);
+}
+.toolbar select {
+  padding: 8px 12px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: .85rem;
+  font-family: inherit;
+  background: #fff;
+}
+.toolbar select:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+.record-count {
+  margin-left: auto;
+  color: var(--gray-500);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: .85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-danger {
+  background: #fff;
+  color: var(--red);
+  border: 1px solid #fecaca;
+  font-size: .78rem;
+  padding: 4px 10px;
+}
+.btn-danger:hover { background: #fef2f2; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ====== 导入按钮 ====== */
+.btn-import {
+  background: var(--green);
+  color: #fff;
+  font-size: .85rem;
+  padding: 8px 14px;
+}
+.btn-import:hover { background: #15803d; }
+#import-file-input { display: none; }
+.import-result {
+  font-size: .8rem;
+  margin-top: 6px;
+  color: var(--gray-500);
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+/* ====== 数据表格 ====== */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+}
+.data-table thead th {
+  background: var(--gray-100);
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--gray-700);
+  border-bottom: 2px solid var(--gray-300);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.data-table thead th.sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: background .15s;
+}
+.data-table thead th.sortable:hover {
+  background: var(--gray-200);
+}
+.data-table thead th.sortable .sort-arrow {
+  font-size: .7rem;
+  margin-left: 4px;
+  color: var(--gray-400);
+}
+.data-table thead th.sortable .sort-arrow.active {
+  color: var(--blue);
+}
+.data-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--gray-200);
+  vertical-align: middle;
+}
+.data-table tbody tr:hover {
+  background: var(--gray-50);
+}
+.data-table .col-num {
+  width: 48px;
+  text-align: center;
+  color: var(--gray-400);
+  font-size: .8rem;
+}
+.data-table .col-submitter { width: 80px; }
+.data-table .col-dept { width: 80px; }
+.data-table .col-month { width: 90px; }
+.data-table .col-content {
+  max-width: 300px;
+}
+.data-table .col-content .content-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+  cursor: default;
+}
+.data-table .col-content .content-text:hover {
+  -webkit-line-clamp: unset;
+  background: #fffbeb;
+  padding: 4px 6px;
+  border-radius: 4px;
+  position: relative;
+  z-index: 1;
+}
+.data-table .col-images { width: 100px; }
+.data-table .col-actions { width: 60px; text-align: center; }
+
+/* 图片缩略图 */
+.table-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--gray-200);
+  cursor: pointer;
+  transition: transform .15s;
+  margin-right: 4px;
+}
+.table-thumb:hover { transform: scale(2.8); z-index: 10; position: relative; }
+
+/* 标签 */
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 500;
+}
+.tag.dept { background: #eff6ff; color: var(--blue); }
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--gray-400);
+  font-size: .9rem;
+}
+.empty-state .icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+/* 加载动画 */
+.loading {
+  text-align: center;
+  padding: 32px;
+  color: var(--gray-400);
+  font-size: .88rem;
+}
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-size: .88rem;
+  font-weight: 500;
+  z-index: 9999;
+  animation: slideDown .3s ease;
+  box-shadow: var(--shadow-md);
+  max-width: 90vw;
+}
+.toast.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.toast.error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+@keyframes slideDown {
+  from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ====== 图片灯箱 ====== */
+.lightbox-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.88);
+  z-index: 10000;
+  justify-content: center;
+  align-items: center;
+  cursor: default;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.lightbox-overlay.show { display: flex; }
+.lightbox-overlay .lightbox-img-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+.lightbox-overlay .lightbox-img-wrap:active { cursor: grabbing; }
+.lightbox-overlay .lightbox-img-wrap.zoomed { cursor: move; }
+.lightbox-overlay .lightbox-img-wrap.zoomed:active { cursor: grabbing; }
+.lightbox-overlay img {
+  display: block;
+  max-width: 92vw;
+  max-height: 92vh;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  transition: transform .15s ease-out;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: auto;
+}
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  color: #fff;
+  font-size: 2rem;
+  cursor: pointer;
+  z-index: 10002;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  transition: background .15s;
+  border: none;
+  font-family: inherit;
+  line-height: 1;
+}
+.lightbox-close:hover { background: rgba(255,255,255,.3); }
+.lightbox-zoom-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,.6);
+  font-size: .8rem;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+/* ====== 响应式 ====== */
+@media (max-width: 768px) {
+  .app-header { flex-direction: column; align-items: flex-start; }
+  .data-table { font-size: .8rem; }
+  .data-table thead th,
+  .data-table tbody td { padding: 8px 6px; }
+  .table-thumb { width: 32px; height: 32px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 头部 -->
+  <header class="app-header">
+    <h1>大事记数据总表</h1>
+    <div class="nav-links">
+      <a href="./" class="nav-link">&larr; 返回查询</a>
+      <a href="./submit" class="nav-link primary">＋ 提交大事记</a>
+    </div>
+  </header>
+
+  <!-- 工具栏 -->
+  <div class="card">
+    <div class="toolbar">
+      <select id="filter-sort">
+        <option value="department">按部门排序</option>
+        <option value="event_month">按时间排序</option>
+        <option value="id">按提交顺序</option>
+      </select>
+      <button id="export-btn" class="btn btn-primary">导出 Excel</button>
+      <button id="import-btn" class="btn btn-import">导入 Excel</button>
+      <input type="file" id="import-file-input" accept=".xlsx,.xls">
+      <span class="record-count" id="record-count">加载中……</span>
+    </div>
+
+    <!-- 数据表格 -->
+    <div id="table-container">
+      <div class="loading">加载中……</div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 容器 -->
+<div id="toast-container"></div>
+
+<!-- 图片灯箱 -->
+<div class="lightbox-overlay" id="lightbox-overlay">
+  <span class="lightbox-close" id="lightbox-close">&times;</span>
+  <div class="lightbox-img-wrap" id="lightbox-img-wrap">
+    <img id="lightbox-img" src="" alt="图片预览">
+  </div>
+  <div class="lightbox-zoom-hint" id="lightbox-hint">滚轮缩放 · 拖拽移动</div>
+</div>
+
+<script>
+// ============================================================
+// 路径前缀自动检测
+// ============================================================
+const PATH_PREFIX = (function() {
+  const path = window.location.pathname;
+  return path.replace(/\/$/, "").replace(/\/data\.html$/, "").replace(/\/data$/, "").replace(/\/static\/data\.html$/, "");
+})();
+
+const API = {
+  events: PATH_PREFIX + "/api/events",
+  export: PATH_PREFIX + "/api/events/export",
+  import: PATH_PREFIX + "/api/events/import",
+};
+
+// ============================================================
+// DOM 引用
+// ============================================================
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+// ============================================================
+// Toast 通知
+// ============================================================
+function showToast(message, type = "success") {
+  const container = $("#toast-container");
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// HTML 转义
+function escHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ============================================================
+// 加载数据
+// ============================================================
+async function loadData() {
+  const container = $("#table-container");
+  container.innerHTML = '<div class="loading">加载中……</div>';
+
+  const sortBy = $("#filter-sort").value;
+  const params = new URLSearchParams();
+  params.append("sort_by", sortBy);
+  params.append("order", "asc");
+
+  try {
+    const res = await fetch(`${API.events}?${params}`);
+    const data = await res.json();
+    renderTable(data.events);
+    $("#record-count").textContent = `共 ${data.total} 条记录`;
+  } catch (err) {
+    container.innerHTML = '<div class="empty-state"><span class="icon">!</span>加载失败，请刷新重试</div>';
+  }
+}
+
+function renderTable(events) {
+  const container = $("#table-container");
+
+  if (events.length === 0) {
+    container.innerHTML = '<div class="empty-state"><span class="icon">---</span>还没有任何大事记记录<br>点右上角「提交大事记」来添加第一条吧</div>';
+    return;
+  }
+
+  let html = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="col-num">#</th>
+          <th class="col-submitter">填写人</th>
+          <th class="col-dept">部门</th>
+          <th class="col-month">时间</th>
+          <th class="col-content">大事记内容</th>
+          <th class="col-images">图片</th>
+          <th class="col-actions">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  events.forEach((ev, idx) => {
+    // 图片缩略图
+    let imagesHtml = '<span style="color:var(--gray-400);font-size:.8rem;">无</span>';
+    if (ev.image1 || ev.image2) {
+      imagesHtml = '';
+      if (ev.image1) imagesHtml += `<img src="${ev.image1}" class="table-thumb" alt="照片1" loading="lazy" onclick="openLightbox(this.src)" title="点击放大">`;
+      if (ev.image2) imagesHtml += `<img src="${ev.image2}" class="table-thumb" alt="照片2" loading="lazy" onclick="openLightbox(this.src)" title="点击放大">`;
+    }
+
+    html += `
+      <tr data-id="${ev.id}">
+        <td class="col-num">${idx + 1}</td>
+        <td class="col-submitter">${escHtml(ev.submitter)}</td>
+        <td class="col-dept"><span class="tag dept">${escHtml(ev.department)}</span></td>
+        <td class="col-month">${escHtml(ev.event_month)}</td>
+        <td class="col-content"><span class="content-text" title="${escHtml(ev.content)}">${escHtml(ev.content)}</span></td>
+        <td class="col-images">${imagesHtml}</td>
+        <td class="col-actions"><button class="btn btn-danger" onclick="deleteEvent(${ev.id})">删除</button></td>
+      </tr>
+    `;
+  });
+
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+// ============================================================
+// 排序变化
+// ============================================================
+$("#filter-sort").addEventListener("change", loadData);
+
+// ============================================================
+// 删除事件
+// ============================================================
+async function deleteEvent(id) {
+  if (!confirm("确定要删除这条记录吗？此操作不可撤销。")) return;
+
+  try {
+    const res = await fetch(`${API.events}/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (res.ok) {
+      showToast("删除成功", "success");
+      // 淡出动画后刷新
+      const row = document.querySelector(`tr[data-id="${id}"]`);
+      if (row) {
+        row.style.opacity = "0";
+        row.style.transition = "opacity .25s";
+        setTimeout(() => {
+          row.remove();
+          // 重新编号
+          $$(".data-table tbody tr").forEach((r, i) => {
+            r.querySelector(".col-num").textContent = i + 1;
+          });
+          $("#record-count").textContent = `共 ${$$(".data-table tbody tr").length} 条记录`;
+          if ($$(".data-table tbody tr").length === 0) {
+            renderTable([]);
+          }
+        }, 250);
+      }
+    } else {
+      showToast(data.detail || "删除失败", "error");
+    }
+  } catch (err) {
+    showToast("网络错误，请检查网络连接后重试", "error");
+  }
+}
+
+// ============================================================
+// 导出 Excel
+// ============================================================
+async function exportTable() {
+  const btn = $("#export-btn");
+  btn.disabled = true;
+  btn.textContent = "导出中……";
+
+  try {
+    const res = await fetch(API.export);
+    if (!res.ok) {
+      const data = await res.json();
+      showToast(data.detail || "导出失败", "error");
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `大事记_${new Date().toISOString().slice(0,10).replace(/-/g,"")}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("导出成功！", "success");
+  } catch (err) {
+    showToast("网络错误，导出失败，请重试", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "导出 Excel";
+  }
+}
+$("#export-btn").addEventListener("click", exportTable);
+
+// ============================================================
+// Excel 批量导入
+// ============================================================
+$("#import-btn").addEventListener("click", () => {
+  $("#import-file-input").click();
+});
+
+$("#import-file-input").addEventListener("change", async () => {
+  const file = $("#import-file-input").files[0];
+  if (!file) return;
+
+  const btn = $("#import-btn");
+  btn.disabled = true;
+  btn.textContent = "导入中...";
+
+  let resultDiv = document.getElementById("import-result");
+  if (!resultDiv) {
+    resultDiv = document.createElement("div");
+    resultDiv.id = "import-result";
+    resultDiv.className = "import-result";
+    $("#import-btn").parentNode.appendChild(resultDiv);
+  }
+
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch(API.import, { method: "POST", body: formData });
+    const data = await res.json();
+
+    if (res.ok) {
+      showToast(data.message, "success");
+      resultDiv.textContent = `成功导入 ${data.success} 条`;
+      if (data.errors && data.errors.length > 0) {
+        resultDiv.textContent += `\n跳过 ${data.skipped} 条：\n${data.errors.join("\n")}`;
+      }
+      loadData();
+    } else {
+      showToast(data.detail || "导入失败", "error");
+      resultDiv.textContent = data.detail || "导入失败";
+    }
+  } catch (err) {
+    showToast("网络错误，导入失败", "error");
+    resultDiv.textContent = "网络错误";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "导入 Excel";
+    $("#import-file-input").value = "";
+  }
+});
+
+// ============================================================
+// 图片灯箱 — 滚轮缩放 + 拖拽平移
+// ============================================================
+let lightboxState = {
+  scale: 1,
+  panX: 0,
+  panY: 0,
+  dragging: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  panStartX: 0,
+  panStartY: 0,
+};
+
+function openLightbox(src) {
+  const overlay = $("#lightbox-overlay");
+  const img = $("#lightbox-img");
+  const wrap = $("#lightbox-img-wrap");
+
+  lightboxState.scale = 1;
+  lightboxState.panX = 0;
+  lightboxState.panY = 0;
+  applyLightboxTransform();
+
+  img.src = src;
+  overlay.classList.add("show");
+  wrap.classList.remove("zoomed");
+
+  document.body.style.overflow = "hidden";
+
+  const hint = $("#lightbox-hint");
+  hint.style.opacity = "1";
+  clearTimeout(hint._timeout);
+  hint._timeout = setTimeout(() => { hint.style.opacity = "0"; }, 3000);
+}
+
+function closeLightbox() {
+  $("#lightbox-overlay").classList.remove("show");
+  document.body.style.overflow = "";
+  lightboxState.dragging = false;
+}
+
+function applyLightboxTransform() {
+  const img = $("#lightbox-img");
+  img.style.transform = `translate(${lightboxState.panX}px, ${lightboxState.panY}px) scale(${lightboxState.scale})`;
+}
+
+$("#lightbox-close").addEventListener("click", (e) => {
+  e.stopPropagation();
+  closeLightbox();
+});
+
+$("#lightbox-overlay").addEventListener("click", (e) => {
+  if (e.target === $("#lightbox-overlay")) closeLightbox();
+});
+
+$("#lightbox-overlay").addEventListener("wheel", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+
+  const delta = e.deltaY > 0 ? -0.15 : 0.15;
+  const newScale = Math.max(0.3, Math.min(5, lightboxState.scale + delta));
+
+  const rect = $("#lightbox-img").getBoundingClientRect();
+  const cx = e.clientX - rect.left - rect.width / 2;
+  const cy = e.clientY - rect.top - rect.height / 2;
+
+  const scaleRatio = newScale / lightboxState.scale;
+  lightboxState.panX = lightboxState.panX - cx * (scaleRatio - 1);
+  lightboxState.panY = lightboxState.panY - cy * (scaleRatio - 1);
+  lightboxState.scale = newScale;
+  applyLightboxTransform();
+
+  const wrap = $("#lightbox-img-wrap");
+  if (lightboxState.scale > 1.05) {
+    wrap.classList.add("zoomed");
+  } else {
+    wrap.classList.remove("zoomed");
+    lightboxState.panX = 0;
+    lightboxState.panY = 0;
+    applyLightboxTransform();
+  }
+
+  const hint = $("#lightbox-hint");
+  hint.style.opacity = "1";
+  clearTimeout(hint._timeout);
+  hint._timeout = setTimeout(() => { hint.style.opacity = "0"; }, 2000);
+}, { passive: false });
+
+$("#lightbox-overlay").addEventListener("mousedown", (e) => {
+  if (e.target === $("#lightbox-close") || e.target === $("#lightbox-overlay")) return;
+  if (lightboxState.scale <= 1.05) return;
+  lightboxState.dragging = true;
+  lightboxState.dragStartX = e.clientX;
+  lightboxState.dragStartY = e.clientY;
+  lightboxState.panStartX = lightboxState.panX;
+  lightboxState.panStartY = lightboxState.panY;
+  e.preventDefault();
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!lightboxState.dragging) return;
+  lightboxState.panX = lightboxState.panStartX + (e.clientX - lightboxState.dragStartX);
+  lightboxState.panY = lightboxState.panStartY + (e.clientY - lightboxState.dragStartY);
+  applyLightboxTransform();
+});
+
+document.addEventListener("mouseup", () => { lightboxState.dragging = false; });
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeLightbox();
+});
+
+$("#lightbox-img").addEventListener("dblclick", (e) => {
+  e.stopPropagation();
+  lightboxState.scale = 1;
+  lightboxState.panX = 0;
+  lightboxState.panY = 0;
+  applyLightboxTransform();
+  $("#lightbox-img-wrap").classList.remove("zoomed");
+});
+
+// ============================================================
+// 启动
+// ============================================================
+loadData();
+</script>
+
+</body>
+</html>

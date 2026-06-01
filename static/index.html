@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大事记收集系统</title>
+<style>
+/* ====== 基础变量与重置 ====== */
+:root {
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --red: #dc2626;
+  --green: #16a34a;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ====== 容器 ====== */
+.app-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* ====== 头部 ====== */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.app-header .header-left h1 {
+  font-size: 1.5rem;
+  color: var(--gray-900);
+  letter-spacing: .02em;
+}
+.app-header .header-left p {
+  color: var(--gray-500);
+  font-size: .9rem;
+  margin-top: 4px;
+}
+.btn-nav-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: .85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s;
+  font-family: inherit;
+  text-decoration: none;
+}
+.btn-nav-submit:hover { background: #15803d; }
+.btn-nav-data {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  background: #fff;
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: .85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s;
+  font-family: inherit;
+  text-decoration: none;
+}
+.btn-nav-data:hover { background: var(--gray-100); }
+
+/* ====== 卡片 ====== */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+
+/* ====== 表单样式 ====== */
+.form-group {
+  margin-bottom: 18px;
+}
+.form-label {
+  display: block;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+.form-label .required {
+  color: var(--red);
+  margin-left: 2px;
+}
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: .93rem;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+  background: #fff;
+}
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+.form-input.error,
+.form-select.error,
+.form-textarea.error {
+  border-color: var(--red);
+}
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+.form-hint {
+  font-size: .78rem;
+  color: var(--gray-400);
+  margin-top: 4px;
+}
+
+/* ====== 图片上传区 ====== */
+.upload-slots {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.upload-slot {
+  width: 140px;
+  height: 140px;
+  border: 2px dashed var(--gray-300);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+  flex-shrink: 0;
+}
+.upload-slot:hover { border-color: var(--blue); }
+.upload-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.upload-slot .placeholder {
+  text-align: center;
+  color: var(--gray-400);
+  font-size: .8rem;
+}
+.upload-slot .placeholder .icon {
+  font-size: 1.8rem;
+  display: block;
+  margin-bottom: 4px;
+}
+.upload-slot .delete-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  border: none;
+  font-size: .9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.upload-slot .delete-btn:hover { background: var(--red); }
+.upload-slot input[type="file"] { display: none; }
+
+/* ====== 按钮 ====== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-secondary {
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+.btn-secondary:hover { background: var(--gray-200); }
+.btn-danger {
+  background: #fff;
+  color: var(--red);
+  border: 1px solid #fecaca;
+  font-size: .82rem;
+  padding: 6px 14px;
+}
+.btn-danger:hover { background: #fef2f2; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* ====== Toast 消息 ====== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-size: .88rem;
+  font-weight: 500;
+  z-index: 9999;
+  animation: slideDown .3s ease;
+  box-shadow: var(--shadow-md);
+  max-width: 90vw;
+}
+.toast.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.toast.error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+@keyframes slideDown {
+  from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ====== 管理面板 ====== */
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.filter-bar select,
+.filter-bar .btn {
+  font-size: .85rem;
+  padding: 8px 14px;
+}
+.filter-bar .record-count {
+  margin-left: auto;
+  color: var(--gray-500);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+
+/* 事件卡片 */
+.event-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  transition: box-shadow .2s;
+}
+.event-card:hover { box-shadow: var(--shadow-md); }
+.event-card .event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.event-card .event-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.event-card .tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 500;
+}
+.event-card .tag.dept { background: #eff6ff; color: var(--blue); }
+.event-card .tag.month { background: var(--gray-100); color: var(--gray-700); }
+.event-card .event-content {
+  margin-top: 10px;
+  font-size: .9rem;
+  color: var(--gray-700);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.event-card .event-images {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.event-card .event-images img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--gray-200);
+  cursor: pointer;
+  transition: transform .15s;
+}
+.event-card .event-images img:hover { transform: scale(2.5); z-index: 10; position: relative; }
+
+.event-card .submitter {
+  font-size: .8rem;
+  color: var(--gray-400);
+}
+
+/* 部门分组标题 */
+.dept-group-heading {
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--blue);
+  padding: 10px 0 6px;
+  margin-top: 8px;
+  border-bottom: 2px solid #eff6ff;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--gray-400);
+}
+.empty-state .icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+/* ====== 加载动画 ====== */
+.loading {
+  text-align: center;
+  padding: 32px;
+  color: var(--gray-400);
+  font-size: .88rem;
+}
+
+/* ====== NLP 搜索栏 ====== */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.search-bar input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 2px solid var(--gray-300);
+  border-radius: 8px;
+  font-size: .93rem;
+  font-family: inherit;
+  transition: border-color .2s;
+}
+.search-bar input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+.search-bar .btn-search {
+  padding: 10px 18px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s;
+}
+.search-bar .btn-search:hover { background: var(--blue-hover); }
+
+/* 解析出的筛选标签 */
+.filter-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  min-height: 0;
+}
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: #eff6ff;
+  color: var(--blue);
+  border-radius: 16px;
+  font-size: .78rem;
+  font-weight: 500;
+}
+.filter-tag .remove-tag {
+  cursor: pointer;
+  font-size: .9rem;
+  line-height: 1;
+  opacity: .6;
+}
+.filter-tag .remove-tag:hover { opacity: 1; }
+
+/* 高级筛选面板 */
+.advanced-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .82rem;
+  color: var(--gray-500);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  margin-bottom: 8px;
+  font-family: inherit;
+}
+.advanced-toggle:hover { color: var(--blue); }
+.advanced-toggle .arrow {
+  display: inline-block;
+  transition: transform .2s;
+  font-size: .7rem;
+}
+.advanced-toggle .arrow.open { transform: rotate(90deg); }
+
+.advanced-panel {
+  display: none;
+  background: var(--gray-50);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--gray-200);
+}
+.advanced-panel.open { display: block; }
+
+.advanced-panel .adv-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+.advanced-panel .adv-row:last-child { margin-bottom: 0; }
+.advanced-panel .adv-label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 4px;
+}
+.advanced-panel .adv-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+}
+.advanced-panel select,
+.advanced-panel input {
+  padding: 8px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: .85rem;
+  font-family: inherit;
+}
+.advanced-panel select:focus,
+.advanced-panel input:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+/* 部门多选 chip 组 */
+.chip-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip-group .chip {
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: .78rem;
+  cursor: pointer;
+  border: 1px solid var(--gray-300);
+  background: #fff;
+  color: var(--gray-700);
+  transition: all .15s;
+  user-select: none;
+}
+.chip-group .chip:hover { border-color: var(--blue); }
+.chip-group .chip.active {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+.chip-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.chip-actions button {
+  font-size: .75rem;
+  background: none;
+  border: none;
+  color: var(--gray-500);
+  cursor: pointer;
+  padding: 0;
+}
+.chip-actions button:hover { color: var(--blue); }
+
+/* ====== 图片灯箱 ====== */
+.lightbox-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.88);
+  z-index: 10000;
+  justify-content: center;
+  align-items: center;
+  cursor: default;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.lightbox-overlay.show {
+  display: flex;
+}
+.lightbox-overlay .lightbox-img-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+.lightbox-overlay .lightbox-img-wrap:active { cursor: grabbing; }
+.lightbox-overlay .lightbox-img-wrap.zoomed { cursor: move; }
+.lightbox-overlay .lightbox-img-wrap.zoomed:active { cursor: grabbing; }
+.lightbox-overlay img {
+  display: block;
+  max-width: 92vw;
+  max-height: 92vh;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  transition: transform .15s ease-out;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: auto;
+}
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  color: #fff;
+  font-size: 2rem;
+  cursor: pointer;
+  z-index: 10002;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  transition: background .15s;
+  border: none;
+  font-family: inherit;
+  line-height: 1;
+}
+.lightbox-close:hover { background: rgba(255,255,255,.3); }
+.lightbox-zoom-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,.6);
+  font-size: .8rem;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+
+/* ====== 响应式补充 ====== */
+@media (max-width: 500px) {
+  .upload-slot { width: 120px; height: 120px; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-bar .record-count { margin-left: 0; text-align: center; }
+  .form-actions { flex-direction: column; }
+  .form-actions .btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 头部 -->
+  <header class="app-header">
+    <div class="header-left">
+      <h1>大事记收集系统</h1>
+      <p>各部门大事记查询与汇总导出</p>
+    </div>
+    <a href="./submit" class="btn-nav-submit">＋ 提交大事记</a>
+    <a href="./data" class="btn-nav-data">查看数据总表</a>
+  </header>
+
+  <!-- NLP 智能搜索栏 -->
+  <div class="search-bar">
+    <input type="text" id="nlp-search" class="form-input"
+           placeholder="试试输入：查德育处3月的大事记"
+           autocomplete="off">
+    <button id="btn-nlp-search" class="btn-search">搜索</button>
+  </div>
+
+  <!-- ========== 查询管理面板 ========== -->
+  <section id="admin-panel">
+    <div class="card">
+      <!-- 解析出的筛选标签 -->
+      <div class="filter-tags" id="filter-tags"></div>
+
+      <!-- 高级筛选切换 -->
+      <button class="advanced-toggle" id="advanced-toggle">
+        <span class="arrow" id="adv-arrow">▶</span> 高级筛选
+      </button>
+
+      <!-- 高级筛选面板 -->
+      <div class="advanced-panel" id="advanced-panel">
+        <div class="adv-row">
+          <div class="adv-group" style="flex:1;min-width:100%;">
+            <div class="adv-label">部门（多选）</div>
+            <div class="chip-group" id="dept-chips"></div>
+            <div class="chip-actions">
+              <button id="chip-select-all">全选</button>
+              <button id="chip-deselect-all">取消全选</button>
+            </div>
+          </div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-group">
+            <div class="adv-label">起始月份</div>
+            <input type="month" id="adv-month-start">
+          </div>
+          <div class="adv-group">
+            <div class="adv-label">结束月份</div>
+            <input type="month" id="adv-month-end">
+          </div>
+          <div class="adv-group" style="flex:1;">
+            <div class="adv-label">关键词</div>
+            <input type="text" id="adv-keyword" placeholder="搜索大事记内容...">
+          </div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-group">
+            <div class="adv-label">填写人</div>
+            <select id="adv-submitter">
+              <option value="">全部填写人</option>
+            </select>
+          </div>
+          <div class="adv-group" style="align-self:flex-end;">
+            <button class="btn btn-secondary" id="btn-apply-filters" style="padding:8px 16px;">应用筛选</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 筛选栏 -->
+      <div class="filter-bar">
+        <select id="filter-sort" class="form-select" style="width:auto;">
+          <option value="department">按部门排序</option>
+          <option value="event_month">按时间排序</option>
+        </select>
+        <button id="export-btn" class="btn btn-primary">导出 Excel</button>
+        <span class="record-count" id="record-count">共 0 条记录</span>
+      </div>
+
+      <!-- 事件列表 -->
+      <div id="event-list">
+        <div class="loading">加载中……</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Toast 容器 -->
+<div id="toast-container"></div>
+
+<!-- 图片灯箱 -->
+<div class="lightbox-overlay" id="lightbox-overlay">
+  <span class="lightbox-close" id="lightbox-close">&times;</span>
+  <div class="lightbox-img-wrap" id="lightbox-img-wrap">
+    <img id="lightbox-img" src="" alt="图片预览">
+  </div>
+  <div class="lightbox-zoom-hint" id="lightbox-hint">滚轮缩放 · 拖拽移动</div>
+</div>
+
+<script>
+// ============================================================
+// 路径前缀自动检测 — 适配直连和 nginx 反代两种场景
+// 直连: http://localhost:9004/           → prefix = ""
+// 反代: https://gateway/<uuid>/events/   → prefix = "/<uuid>/events"
+// ============================================================
+const PATH_PREFIX = (function() {
+  const path = window.location.pathname;
+  // 去掉末尾斜杠，并去掉 index.html（如果有）
+  return path.replace(/\/$/, "").replace(/\/static\/index\.html$/, "").replace(/\/index\.html$/, "");
+})();
+
+console.log("大事记系统 | 路径前缀:", PATH_PREFIX || "(无)");
+
+// ============================================================
+// 全局状态
+// ============================================================
+const API = {
+  departments: PATH_PREFIX + "/api/departments",
+  events: PATH_PREFIX + "/api/events",
+  export: PATH_PREFIX + "/api/events/export",
+  search: PATH_PREFIX + "/api/search",
+};
+
+let departments = [];
+let deptPersonnel = {};
+
+// 当前激活的筛选条件
+let activeFilters = {
+  departments: [],
+  month_start: null,
+  month_end: null,
+  keyword: null,
+  submitter: null,
+};
+
+// ============================================================
+// DOM 引用
+// ============================================================
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+const eventList = $("#event-list");
+
+// ============================================================
+// Toast 通知
+// ============================================================
+function showToast(message, type = "success") {
+  const container = $("#toast-container");
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// ============================================================
+// 加载部门列表
+// ============================================================
+async function loadDepartments() {
+  try {
+    const res = await fetch(API.departments);
+    const data = await res.json();
+    departments = data.departments;
+    deptPersonnel = data.personnel || {};
+
+    // 填充高级筛选 — 部门 chip 组
+    const chipGroup = $("#dept-chips");
+    chipGroup.innerHTML = "";
+    departments.forEach((d) => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = d;
+      chip.dataset.dept = d;
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("active");
+      });
+      chipGroup.appendChild(chip);
+    });
+
+    // 填充高级筛选 — 填写人下拉
+    const advSubmitter = $("#adv-submitter");
+    const allNames = new Set();
+    Object.values(deptPersonnel).forEach((names) => names.forEach((n) => allNames.add(n)));
+    [...allNames].sort().forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      advSubmitter.appendChild(opt);
+    });
+
+    // 初始化默认月份
+    const now = new Date();
+    const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    if (!$("#adv-month-start").value) $("#adv-month-start").value = thisMonth;
+  } catch (e) {
+    showToast("加载部门列表失败，请刷新页面重试", "error");
+  }
+}
+
+// ============================================================
+// 筛选标签渲染 — 将 activeFilters 可视化为可移除的标签
+// ============================================================
+function updateFilterTags() {
+  const container = $("#filter-tags");
+  let html = "";
+
+  if (activeFilters.departments.length > 0) {
+    activeFilters.departments.forEach((d) => {
+      html += `<span class="filter-tag">${escHtml(d)} <span class="remove-tag" data-type="dept" data-val="${escHtml(d)}">&times;</span></span>`;
+    });
+  }
+  if (activeFilters.month_start) {
+    html += `<span class="filter-tag">从 ${activeFilters.month_start} <span class="remove-tag" data-type="month_start">&times;</span></span>`;
+  }
+  if (activeFilters.month_end) {
+    html += `<span class="filter-tag">至 ${activeFilters.month_end} <span class="remove-tag" data-type="month_end">&times;</span></span>`;
+  }
+  if (activeFilters.keyword) {
+    html += `<span class="filter-tag">关键词: ${escHtml(activeFilters.keyword)} <span class="remove-tag" data-type="keyword">&times;</span></span>`;
+  }
+  if (activeFilters.submitter) {
+    html += `<span class="filter-tag">填写人: ${escHtml(activeFilters.submitter)} <span class="remove-tag" data-type="submitter">&times;</span></span>`;
+  }
+
+  container.innerHTML = html;
+
+  // 绑定移除事件
+  $$("#filter-tags .remove-tag").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const type = btn.dataset.type;
+      const val = btn.dataset.val;
+      if (type === "dept") {
+        activeFilters.departments = activeFilters.departments.filter((d) => d !== val);
+        const chip = document.querySelector(`#dept-chips .chip[data-dept="${escHtml(val)}"]`);
+        if (chip) chip.classList.remove("active");
+      } else {
+        activeFilters[type] = null;
+        if (type === "month_start") $("#adv-month-start").value = "";
+        if (type === "month_end") $("#adv-month-end").value = "";
+        if (type === "keyword") $("#adv-keyword").value = "";
+        if (type === "submitter") $("#adv-submitter").value = "";
+      }
+      syncFiltersToUI();
+      loadEvents();
+    });
+  });
+}
+
+// 将 activeFilters 同步到高级筛选面板 UI
+function syncFiltersToUI() {
+  $$("#dept-chips .chip").forEach((chip) => {
+    const dept = chip.dataset.dept;
+    if (activeFilters.departments.includes(dept)) {
+      chip.classList.add("active");
+    } else {
+      chip.classList.remove("active");
+    }
+  });
+  $("#adv-month-start").value = activeFilters.month_start || "";
+  $("#adv-month-end").value = activeFilters.month_end || "";
+  $("#adv-keyword").value = activeFilters.keyword || "";
+  $("#adv-submitter").value = activeFilters.submitter || "";
+}
+
+// ============================================================
+// NLP 自然语言搜索
+// ============================================================
+async function applyNlpSearch() {
+  const q = $("#nlp-search").value.trim();
+  if (!q) return;
+
+  const btn = $("#btn-nlp-search");
+  btn.disabled = true;
+  btn.textContent = "搜索中...";
+
+  try {
+    const res = await fetch(`${API.search}?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      showToast(data.detail || "搜索失败", "error");
+      return;
+    }
+
+    const f = data.filters;
+    activeFilters.departments = f.departments || [];
+    activeFilters.month_start = f.month_start || null;
+    activeFilters.month_end = f.month_end || null;
+    activeFilters.keyword = f.keyword || null;
+    activeFilters.submitter = f.submitter || null;
+
+    // 结果直接渲染到始终可见的管理面板
+    syncFiltersToUI();
+    updateFilterTags();
+    renderEvents(data.events);
+    $("#record-count").textContent = `共 ${data.total} 条记录`;
+
+    if (f.action === "export") {
+      exportWithFilters();
+    }
+  } catch (err) {
+    showToast("网络错误，请检查网络连接后重试", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "搜索";
+  }
+}
+
+// NLP 搜索回车键触发
+$("#nlp-search").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") applyNlpSearch();
+});
+$("#btn-nlp-search").addEventListener("click", applyNlpSearch);
+
+// ============================================================
+// 高级筛选面板 — 展开/折叠
+// ============================================================
+$("#advanced-toggle").addEventListener("click", () => {
+  const panel = $("#advanced-panel");
+  const arrow = $("#adv-arrow");
+  panel.classList.toggle("open");
+  arrow.classList.toggle("open");
+});
+
+// 部门 chip 全选 / 取消全选
+$("#chip-select-all").addEventListener("click", () => {
+  $$("#dept-chips .chip").forEach((c) => c.classList.add("active"));
+});
+$("#chip-deselect-all").addEventListener("click", () => {
+  $$("#dept-chips .chip").forEach((c) => c.classList.remove("active"));
+});
+
+// 应用高级筛选
+$("#btn-apply-filters").addEventListener("click", () => {
+  const selectedChips = $$("#dept-chips .chip.active");
+  activeFilters.departments = [...selectedChips].map((c) => c.dataset.dept);
+  activeFilters.month_start = $("#adv-month-start").value || null;
+  activeFilters.month_end = $("#adv-month-end").value || null;
+  activeFilters.keyword = $("#adv-keyword").value.trim() || null;
+  activeFilters.submitter = $("#adv-submitter").value || null;
+
+  updateFilterTags();
+  loadEvents();
+});
+
+// ============================================================
+// 加载大事记列表
+// ============================================================
+async function loadEvents() {
+  eventList.innerHTML = '<div class="loading">加载中……</div>';
+
+  const sortBy = $("#filter-sort").value;
+
+  const params = new URLSearchParams();
+  if (activeFilters.departments.length > 0) {
+    params.append("departments", activeFilters.departments.join(","));
+  }
+  if (activeFilters.month_start) params.append("month_start", activeFilters.month_start);
+  if (activeFilters.month_end) params.append("month_end", activeFilters.month_end);
+  if (activeFilters.keyword) params.append("keyword", activeFilters.keyword);
+  if (activeFilters.submitter) params.append("submitter", activeFilters.submitter);
+  params.append("sort_by", sortBy);
+  params.append("order", "asc");
+
+  try {
+    const res = await fetch(`${API.events}?${params}`);
+    const data = await res.json();
+    renderEvents(data.events);
+    $("#record-count").textContent = `共 ${data.total} 条记录`;
+  } catch (err) {
+    eventList.innerHTML = '<div class="empty-state"><span class="icon">!</span>加载失败，请刷新重试</div>';
+  }
+}
+
+function renderEvents(events) {
+  if (events.length === 0) {
+    eventList.innerHTML = '<div class="empty-state"><span class="icon">---</span>没有找到匹配的大事迹记录<br>试试换个关键词或放宽筛选条件</div>';
+    return;
+  }
+
+  let html = "";
+  let lastDept = "";
+
+  events.forEach((ev) => {
+    // 部门分组标题（仅在按部门排序时显示）
+    if ($("#filter-sort").value === "department" && ev.department !== lastDept) {
+      html += `<div class="dept-group-heading">${escHtml(ev.department)}</div>`;
+      lastDept = ev.department;
+    }
+
+    // 图片缩略图
+    let imagesHtml = "";
+    if (ev.image1 || ev.image2) {
+      imagesHtml = '<div class="event-images">';
+      if (ev.image1) imagesHtml += `<img src="${ev.image1}" alt="照片1" loading="lazy" onclick="openLightbox(this.src)" title="点击放大">`;
+      if (ev.image2) imagesHtml += `<img src="${ev.image2}" alt="照片2" loading="lazy" onclick="openLightbox(this.src)" title="点击放大">`;
+      imagesHtml += "</div>";
+    }
+
+    html += `
+      <div class="event-card" data-id="${ev.id}">
+        <div class="event-header">
+          <div class="event-meta">
+            <span class="tag dept">${escHtml(ev.department)}</span>
+            <span class="tag month">${escHtml(ev.event_month)}</span>
+            <span class="submitter">— ${escHtml(ev.submitter)}</span>
+          </div>
+        </div>
+        <div class="event-content">${escHtml(ev.content)}</div>
+        ${imagesHtml}
+      </div>
+    `;
+  });
+
+  eventList.innerHTML = html;
+}
+
+// HTML 转义（防 XSS）
+function escHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ============================================================
+// 导出 Excel（使用当前筛选条件）
+// ============================================================
+function buildExportParams() {
+  const params = new URLSearchParams();
+  if (activeFilters.departments.length > 0) {
+    params.append("departments", activeFilters.departments.join(","));
+  }
+  if (activeFilters.month_start) params.append("month_start", activeFilters.month_start);
+  if (activeFilters.month_end) params.append("month_end", activeFilters.month_end);
+  if (activeFilters.keyword) params.append("keyword", activeFilters.keyword);
+  if (activeFilters.submitter) params.append("submitter", activeFilters.submitter);
+  return params;
+}
+
+async function exportWithFilters() {
+  const params = buildExportParams();
+  const btn = $("#export-btn");
+  btn.disabled = true;
+  btn.textContent = "导出中……";
+
+  try {
+    const res = await fetch(`${API.export}?${params}`);
+    if (!res.ok) {
+      const data = await res.json();
+      showToast(data.detail || "导出失败", "error");
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `大事记_${new Date().toISOString().slice(0,10).replace(/-/g,"")}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("导出成功！", "success");
+  } catch (err) {
+    showToast("网络错误，导出失败，请重试", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "导出 Excel";
+  }
+}
+
+$("#export-btn").addEventListener("click", exportWithFilters);
+
+// ============================================================
+// 排序变化 → 重新加载
+$("#filter-sort").addEventListener("change", loadEvents);
+
+// ============================================================
+// 图片灯箱 — 滚轮缩放 + 拖拽平移 + 阻止背景滚动
+// ============================================================
+let lightboxState = {
+  scale: 1,
+  panX: 0,
+  panY: 0,
+  dragging: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  panStartX: 0,
+  panStartY: 0,
+};
+
+function openLightbox(src) {
+  const overlay = $("#lightbox-overlay");
+  const img = $("#lightbox-img");
+  const wrap = $("#lightbox-img-wrap");
+
+  // 重置状态
+  lightboxState.scale = 1;
+  lightboxState.panX = 0;
+  lightboxState.panY = 0;
+  applyLightboxTransform();
+
+  img.src = src;
+  overlay.classList.add("show");
+  wrap.classList.remove("zoomed");
+
+  // 阻止背景页面滚动
+  document.body.style.overflow = "hidden";
+
+  // 显示操作提示，3秒后淡出
+  const hint = $("#lightbox-hint");
+  hint.style.opacity = "1";
+  clearTimeout(hint._timeout);
+  hint._timeout = setTimeout(() => { hint.style.opacity = "0"; }, 3000);
+}
+
+function closeLightbox() {
+  $("#lightbox-overlay").classList.remove("show");
+  document.body.style.overflow = "";
+  lightboxState.dragging = false;
+}
+
+function applyLightboxTransform() {
+  const img = $("#lightbox-img");
+  img.style.transform = `translate(${lightboxState.panX}px, ${lightboxState.panY}px) scale(${lightboxState.scale})`;
+}
+
+// 关闭按钮
+$("#lightbox-close").addEventListener("click", (e) => {
+  e.stopPropagation();
+  closeLightbox();
+});
+
+// 点击遮罩空白区域关闭
+$("#lightbox-overlay").addEventListener("click", (e) => {
+  if (e.target === $("#lightbox-overlay")) {
+    closeLightbox();
+  }
+});
+
+// 滚轮缩放（在灯箱容器上监听）
+$("#lightbox-overlay").addEventListener("wheel", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+
+  const delta = e.deltaY > 0 ? -0.15 : 0.15;
+  const newScale = Math.max(0.3, Math.min(5, lightboxState.scale + delta));
+
+  // 以鼠标位置为中心缩放
+  const rect = $("#lightbox-img").getBoundingClientRect();
+  const cx = e.clientX - rect.left - rect.width / 2;
+  const cy = e.clientY - rect.top - rect.height / 2;
+
+  const scaleRatio = newScale / lightboxState.scale;
+  lightboxState.panX = lightboxState.panX - cx * (scaleRatio - 1);
+  lightboxState.panY = lightboxState.panY - cy * (scaleRatio - 1);
+  lightboxState.scale = newScale;
+  applyLightboxTransform();
+
+  // 缩放大于1时允许拖拽
+  const wrap = $("#lightbox-img-wrap");
+  if (lightboxState.scale > 1.05) {
+    wrap.classList.add("zoomed");
+  } else {
+    wrap.classList.remove("zoomed");
+    lightboxState.panX = 0;
+    lightboxState.panY = 0;
+    applyLightboxTransform();
+  }
+
+  // 显示提示
+  const hint = $("#lightbox-hint");
+  hint.style.opacity = "1";
+  clearTimeout(hint._timeout);
+  hint._timeout = setTimeout(() => { hint.style.opacity = "0"; }, 2000);
+}, { passive: false });
+
+// 鼠标拖拽平移（图片放大后）
+$("#lightbox-overlay").addEventListener("mousedown", (e) => {
+  if (e.target === $("#lightbox-close") || e.target === $("#lightbox-overlay")) return;
+  if (lightboxState.scale <= 1.05) return;
+
+  lightboxState.dragging = true;
+  lightboxState.dragStartX = e.clientX;
+  lightboxState.dragStartY = e.clientY;
+  lightboxState.panStartX = lightboxState.panX;
+  lightboxState.panStartY = lightboxState.panY;
+  e.preventDefault();
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!lightboxState.dragging) return;
+  lightboxState.panX = lightboxState.panStartX + (e.clientX - lightboxState.dragStartX);
+  lightboxState.panY = lightboxState.panStartY + (e.clientY - lightboxState.dragStartY);
+  applyLightboxTransform();
+});
+
+document.addEventListener("mouseup", () => {
+  lightboxState.dragging = false;
+});
+
+// ESC 关闭
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeLightbox();
+});
+
+// 双击重置缩放
+$("#lightbox-img").addEventListener("dblclick", (e) => {
+  e.stopPropagation();
+  lightboxState.scale = 1;
+  lightboxState.panX = 0;
+  lightboxState.panY = 0;
+  applyLightboxTransform();
+  $("#lightbox-img-wrap").classList.remove("zoomed");
+});
+
+// ============================================================
+// 启动
+// ============================================================
+loadDepartments();
+// 不自动加载数据 — 只有用户主动搜索后才显示结果
+eventList.innerHTML = '<div class="empty-state"><span class="icon">---</span>在上方搜索框输入查询条件<br>或使用"高级筛选"自由组合</div>';
+$("#record-count").textContent = "暂无查询结果";
+</script>
+
+</body>
+</html>

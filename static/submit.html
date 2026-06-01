@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提交大事记 · 大事记收集系统</title>
+<style>
+/* ====== 基础变量与重置 ====== */
+:root {
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --red: #dc2626;
+  --green: #16a34a;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ====== 容器 ====== */
+.app-container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* ====== 头部导航 ====== */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.app-header h1 {
+  font-size: 1.5rem;
+  color: var(--gray-900);
+  letter-spacing: .02em;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .85rem;
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background .15s;
+}
+.nav-link:hover { background: #eff6ff; }
+.nav-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ====== 卡片 ====== */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 24px;
+}
+
+/* ====== 表单样式 ====== */
+.form-group {
+  margin-bottom: 18px;
+}
+.form-label {
+  display: block;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+.form-label .required {
+  color: var(--red);
+  margin-left: 2px;
+}
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: .93rem;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+  background: #fff;
+}
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+.form-input.error,
+.form-select.error,
+.form-textarea.error {
+  border-color: var(--red);
+}
+.form-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.form-hint {
+  font-size: .78rem;
+  color: var(--gray-400);
+  margin-top: 4px;
+}
+
+/* ====== 图片上传区 ====== */
+.upload-slots {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.upload-slot {
+  width: 140px;
+  height: 140px;
+  border: 2px dashed var(--gray-300);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+  flex-shrink: 0;
+}
+.upload-slot:hover { border-color: var(--blue); }
+.upload-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.upload-slot .placeholder {
+  text-align: center;
+  color: var(--gray-400);
+  font-size: .8rem;
+}
+.upload-slot .placeholder .icon {
+  font-size: 1.8rem;
+  display: block;
+  margin-bottom: 4px;
+}
+.upload-slot .delete-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  border: none;
+  font-size: .9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.upload-slot .delete-btn:hover { background: var(--red); }
+.upload-slot input[type="file"] { display: none; }
+
+/* ====== 按钮 ====== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  flex: 1;
+}
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-secondary {
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+  flex: 1;
+}
+.btn-secondary:hover { background: var(--gray-200); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* ====== 提交成功面板 ====== */
+.success-panel {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+.success-panel.show { display: block; }
+.success-panel .icon {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 12px;
+}
+.success-panel h2 {
+  font-size: 1.2rem;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.success-panel p {
+  color: var(--gray-500);
+  font-size: .9rem;
+  margin-bottom: 24px;
+}
+.success-panel .btn-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.success-panel .btn-row .btn {
+  flex: 0 1 auto;
+}
+
+/* ====== Toast 消息 ====== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-size: .88rem;
+  font-weight: 500;
+  z-index: 9999;
+  animation: slideDown .3s ease;
+  box-shadow: var(--shadow-md);
+  max-width: 90vw;
+}
+.toast.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.toast.error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+@keyframes slideDown {
+  from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ====== 响应式 ====== */
+@media (max-width: 500px) {
+  .upload-slot { width: 120px; height: 120px; }
+  .form-actions { flex-direction: column; }
+  .form-actions .btn { width: 100%; }
+  .success-panel .btn-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 头部 -->
+  <header class="app-header">
+    <h1>提交大事记</h1>
+    <div class="nav-links">
+      <a href="./" class="nav-link">&larr; 返回查询</a>
+      <a href="./data" class="nav-link">查看数据总表</a>
+    </div>
+  </header>
+
+  <!-- 表单面板 -->
+  <section id="form-section">
+    <div class="card" id="form-card">
+      <form id="event-form" novalidate>
+        <!-- 部门 -->
+        <div class="form-group">
+          <label class="form-label" for="department">部门 <span class="required">*</span></label>
+          <select id="department" name="department" class="form-select">
+            <option value="">请选择部门</option>
+          </select>
+        </div>
+
+        <!-- 填写人 -->
+        <div class="form-group">
+          <label class="form-label" for="submitter">填写人 <span class="required">*</span></label>
+          <select id="submitter" name="submitter" class="form-select">
+            <option value="">请先选择部门</option>
+          </select>
+        </div>
+
+        <!-- 时间（月份） -->
+        <div class="form-group">
+          <label class="form-label" for="event_month">时间（年月） <span class="required">*</span></label>
+          <input type="month" id="event_month" name="event_month" class="form-input">
+          <div class="form-hint">点击选择年份和月份，无需手动输入</div>
+        </div>
+
+        <!-- 大事记内容 -->
+        <div class="form-group">
+          <label class="form-label" for="content">大事记内容 <span class="required">*</span></label>
+          <textarea id="content" name="content" class="form-textarea"
+                    placeholder="请描述本部门本月发生的重要事件……" maxlength="2000"></textarea>
+          <div class="form-hint" id="content-count">0 / 2000 字</div>
+        </div>
+
+        <!-- 照片上传 -->
+        <div class="form-group">
+          <label class="form-label">照片 <span style="color:var(--gray-400);font-weight:400;">（选填，最多 2 张）</span></label>
+          <div class="upload-slots" id="upload-slots">
+            <!-- 上传槽位 1 -->
+            <div class="upload-slot" data-slot="1">
+              <div class="placeholder"><span class="icon">+</span>上传照片</div>
+              <input type="file" name="image1" accept="image/jpeg,image/png,image/jpg">
+              <button type="button" class="delete-btn" style="display:none">&times;</button>
+            </div>
+            <!-- 上传槽位 2 -->
+            <div class="upload-slot" data-slot="2">
+              <div class="placeholder"><span class="icon">+</span>上传照片</div>
+              <input type="file" name="image2" accept="image/jpeg,image/png,image/jpg">
+              <button type="button" class="delete-btn" style="display:none">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 提交按钮 -->
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">提 交</button>
+          <button type="button" class="btn btn-secondary" id="reset-btn">重 置</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 提交成功面板（隐藏） -->
+    <div class="success-panel" id="success-panel">
+      <span class="icon">&#10003;</span>
+      <h2>提交成功！</h2>
+      <p>大事记已成功记录到固定数据表</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-submit-another">继续提交</button>
+        <a href="./" class="btn btn-secondary" style="text-decoration:none;">返回查询</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Toast 容器 -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+// 路径前缀自动检测
+// ============================================================
+const PATH_PREFIX = (function() {
+  const path = window.location.pathname;
+  return path.replace(/\/$/, "").replace(/\/submit\.html$/, "").replace(/\/submit$/, "");
+})();
+
+console.log("提交大事记 | 路径前缀:", PATH_PREFIX || "(无)");
+
+// ============================================================
+// API 端点
+// ============================================================
+const API = {
+  departments: PATH_PREFIX + "/api/departments",
+  events: PATH_PREFIX + "/api/events",
+};
+
+let deptPersonnel = {};
+
+// ============================================================
+// DOM 引用
+// ============================================================
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+// ============================================================
+// Toast 通知
+// ============================================================
+function showToast(message, type = "success") {
+  const container = $("#toast-container");
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// ============================================================
+// 加载部门列表
+// ============================================================
+async function loadDepartments() {
+  try {
+    const res = await fetch(API.departments);
+    const data = await res.json();
+    deptPersonnel = data.personnel || {};
+
+    const formSelect = $("#department");
+    (data.departments || []).forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      formSelect.appendChild(opt);
+    });
+  } catch (e) {
+    showToast("加载部门列表失败，请刷新页面重试", "error");
+  }
+}
+
+// ============================================================
+// 部门切换 → 自动更新填写人选项
+// ============================================================
+$("#department").addEventListener("change", () => {
+  const dept = $("#department").value;
+  const submitterSelect = $("#submitter");
+  submitterSelect.innerHTML = '<option value="">请选择填写人</option>';
+
+  if (dept && deptPersonnel[dept]) {
+    deptPersonnel[dept].forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      submitterSelect.appendChild(opt);
+    });
+  }
+
+  // 允许手动输入其他人员
+  const optOther = document.createElement("option");
+  optOther.value = "__other__";
+  optOther.textContent = "其他（手动输入）";
+  submitterSelect.appendChild(optOther);
+});
+
+// 选了"其他"→弹出输入框
+$("#submitter").addEventListener("change", () => {
+  if ($("#submitter").value === "__other__") {
+    const name = prompt("请输入填写人姓名：");
+    if (name && name.trim()) {
+      const opt = document.createElement("option");
+      opt.value = name.trim();
+      opt.textContent = name.trim();
+      opt.selected = true;
+      $("#submitter").insertBefore(opt, $("#submitter").lastChild);
+    } else {
+      $("#submitter").value = "";
+    }
+  }
+});
+
+// ============================================================
+// 图片上传：预览 + 删除
+// ============================================================
+$$(".upload-slot").forEach((slot) => {
+  const fileInput = slot.querySelector("input[type='file']");
+  const placeholder = slot.querySelector(".placeholder");
+  const deleteBtn = slot.querySelector(".delete-btn");
+
+  slot.addEventListener("click", (e) => {
+    if (e.target === deleteBtn) return;
+    if (!fileInput.files.length) fileInput.click();
+  });
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/jpg"].includes(file.type)) {
+      showToast("不支持的图片格式，请上传 JPG 或 PNG 图片", "error");
+      fileInput.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = document.createElement("img");
+      img.src = e.target.result;
+      img.alt = "预览";
+      placeholder.style.display = "none";
+      slot.appendChild(img);
+      deleteBtn.style.display = "flex";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  deleteBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    fileInput.value = "";
+    const img = slot.querySelector("img");
+    if (img) img.remove();
+    placeholder.style.display = "";
+    deleteBtn.style.display = "none";
+  });
+});
+
+// ============================================================
+// 内容字数统计
+// ============================================================
+$("#content").addEventListener("input", () => {
+  const len = $("#content").value.length;
+  $("#content-count").textContent = `${len} / 2000 字`;
+  if (len > 1900) {
+    $("#content-count").style.color = "var(--red)";
+  } else {
+    $("#content-count").style.color = "";
+  }
+});
+
+// ============================================================
+// 表单提交
+// ============================================================
+$("#event-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  $$(".form-input, .form-select, .form-textarea").forEach((el) => el.classList.remove("error"));
+
+  const submitter = $("#submitter").value.trim();
+  const department = $("#department").value;
+  const eventMonth = $("#event_month").value;
+  const content = $("#content").value.trim();
+
+  let hasError = false;
+  if (!submitter) { $("#submitter").classList.add("error"); hasError = true; }
+  if (!department) { $("#department").classList.add("error"); hasError = true; }
+  if (!eventMonth) { $("#event_month").classList.add("error"); hasError = true; }
+  if (!content) { $("#content").classList.add("error"); hasError = true; }
+
+  if (hasError) {
+    showToast("请完善后再提交", "error");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("submitter", submitter);
+  formData.append("department", department);
+  formData.append("event_month", eventMonth);
+  formData.append("content", content);
+
+  $$(".upload-slot input[type='file']").forEach((input) => {
+    if (input.files.length > 0) {
+      formData.append(input.name, input.files[0]);
+    }
+  });
+
+  const submitBtn = $("#submit-btn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "提交中……";
+
+  try {
+    const res = await fetch(API.events, { method: "POST", body: formData });
+    const data = await res.json();
+    if (res.ok) {
+      // 显示成功面板，隐藏表单
+      $("#form-card").style.display = "none";
+      $("#success-panel").classList.add("show");
+    } else {
+      showToast(data.detail || "提交失败，请重试", "error");
+    }
+  } catch (err) {
+    showToast("网络错误，请检查网络连接后重试", "error");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "提交";
+  }
+});
+
+// ============================================================
+// 重置表单
+// ============================================================
+$("#reset-btn").addEventListener("click", () => {
+  $("#event-form").reset();
+  $$(".form-input, .form-select, .form-textarea").forEach((el) => el.classList.remove("error"));
+  $$(".upload-slot").forEach((slot) => {
+    const img = slot.querySelector("img");
+    if (img) img.remove();
+    slot.querySelector(".placeholder").style.display = "";
+    slot.querySelector(".delete-btn").style.display = "none";
+    slot.querySelector("input[type='file']").value = "";
+  });
+  $("#content-count").textContent = "0 / 2000 字";
+  $("#content-count").style.color = "";
+});
+
+// ============================================================
+// "继续提交" 按钮 — 回到表单
+// ============================================================
+$("#btn-submit-another").addEventListener("click", () => {
+  $("#form-card").style.display = "";
+  $("#success-panel").classList.remove("show");
+  $("#event-form").reset();
+  $$(".form-input, .form-select, .form-textarea").forEach((el) => el.classList.remove("error"));
+  $$(".upload-slot").forEach((slot) => {
+    const img = slot.querySelector("img");
+    if (img) img.remove();
+    slot.querySelector(".placeholder").style.display = "";
+    slot.querySelector(".delete-btn").style.display = "none";
+    slot.querySelector("input[type='file']").value = "";
+  });
+  $("#content-count").textContent = "0 / 2000 字";
+  $("#content-count").style.color = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// ============================================================
+// 启动
+// ============================================================
+loadDepartments();
+</script>
+
+</body>
+</html>
